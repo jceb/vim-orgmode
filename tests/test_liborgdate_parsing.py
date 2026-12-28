@@ -168,6 +168,21 @@ class OrgDateParsingTestCase(unittest.TestCase):
         self.assertEqual(result.hour, 20)
         self.assertEqual(result.minute, 10)
 
+    def test_lowercase_localized_weekdays(self):
+        cases = (
+            (u"<2025-01-03 vie>", OrgDate, True),
+            (u"[2025-01-03 vie]", OrgDate, False),
+            (u"<2025-01-03 vie 10:20>", OrgDateTime, True),
+            (u"[2025-01-03 vie 10:20]", OrgDateTime, False),
+            (u"<2025-01-03 vie>--<2025-01-04 sáb>", OrgTimeRange, True),
+            (u"<2025-01-03 vie 10:20>--<2025-01-04 sáb 11:30>", OrgTimeRange, True),
+            (u"<2025-01-03 vie 10:20-11:30>", OrgTimeRange, True),
+        )
+        for text, expected_type, active in cases:
+            result = get_orgdate(text)
+            self.assertIs(type(result), expected_type, text)
+            self.assertEqual(result.active, active, text)
+
     def test_get_orgdate_parsing_with_invalid_input(self):
         self.assertEquals(get_orgdate(u"NONSENSE"), None)
         self.assertEquals(get_orgdate(u"No D<2011- Date 08-29 Mon>"), None)
@@ -177,10 +192,6 @@ class OrgDateParsingTestCase(unittest.TestCase):
         self.assertEquals(get_orgdate(u"2011-08-29 Mon"), None)
         self.assertEquals(get_orgdate(u"2011-08-29"), None)
         self.assertEquals(get_orgdate(u"2011-08-29 mon"), None)
-        self.assertEquals(get_orgdate(u"<2011-08-29 mon>"), None)
-
-        self.assertEquals(get_orgdate(u"wrong date embedded <2011-08-29 mon>"), None)
-        self.assertEquals(get_orgdate(u"wrong date <2011-08-29 mon>embedded "), None)
 
     def test_get_orgdate_parsing_with_invalid_dates(self):
         u"""

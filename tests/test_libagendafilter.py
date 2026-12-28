@@ -9,6 +9,8 @@ from datetime import date
 from datetime import timedelta
 
 from orgmode.liborgmode.headings import Heading
+from orgmode.liborgmode.agenda import AgendaManager
+from orgmode.vimbuffer import VimBuffer
 from orgmode.liborgmode.orgdate import OrgDate
 from orgmode.liborgmode.agendafilter import contains_active_todo
 from orgmode.liborgmode.agendafilter import contains_active_date
@@ -47,6 +49,20 @@ class AgendaFilterTestCase(unittest.TestCase):
 * TODO Heading 1
   some text
 """.split(u'\n')]
+
+    def test_timeline_includes_lowercase_localized_weekday(self):
+        vim.current.buffer[:] = [u_encode(line) for line in (
+            u'* TODO Found <2025-01-03 Fri>',
+            u'* TODO Should be found <2025-01-03 vie>',
+            u'* TODO Found <2025-01-03 Vie>',
+        )]
+        document = VimBuffer().init_dom()
+        items = AgendaManager().get_timestamped_items([document])
+        self.assertEqual([item.title for item in items], [
+            u'Found <2025-01-03 Fri>',
+            u'Should be found <2025-01-03 vie>',
+            u'Found <2025-01-03 Vie>',
+        ])
 
     def test_contains_active_todo(self):
         heading = Heading(title=u'Refactor the code', todo='TODO')
